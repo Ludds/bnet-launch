@@ -16,7 +16,7 @@ The product code is optional and defaults to `WoW`; run `./bnet-launch.sh --help
 | --- | --- |
 | `WoW` | World of Warcraft |
 | `WoWC` | World of Warcraft Classic |
-| `WoWF` | World of Warcraft: Forever beta |
+| `WoWF` | World of Warcraft: Forever |
 
 [More product codes](https://steamcommunity.com/sharedfiles/filedetails/?id=1113049716) are available, and the first argument is passed to Battle.net unchanged.
 
@@ -28,13 +28,15 @@ On a Linux host, add a World of Warcraft application in Sunshine. Leave **Comman
 env WINEPREFIX=/home/you/Games/battlenet /path/to/bnet-launch.sh WoW
 ```
 
+For World of Warcraft: Forever, use `WoWF` in place of `WoW`.
+
 The wrapper exits after sending the launch request. A detached command lets the stream continue; end the stream from Moonlight when you finish playing. The wrapper does not track when WoW exits. If Sunshine runs as a Flatpak, put `flatpak-spawn --host` before `env`. See [Sunshine's application guidance](https://docs.lizardbyte.dev/projects/sunshine/master/md_docs_2getting__started.html) for these command behaviors.
 
 ## How it works
 
 The script starts `Battle.net.exe "--exec=launch <PRODUCT>"` and reads new Battle.net log entries. If the process becomes an IPC client, it waits for the request to finish. On a cold start, it waits for login and GameController initialization, then checks whether a launch marker identifies the requested product. If no matching marker appears, it sends the launch request again through IPC.
 
-The product check looks for `InstallState (<product>): GameLaunching=1`, ignoring case. A marker for another product does not count. If Battle.net uses a different log identifier for a product code, the script will send the second request.
+The product check looks for `InstallState (<product>): GameLaunching=1`, ignoring case. A marker for another product does not count. For `WoWF`, Battle.net logs `wowf`, so a Forever launch is detected. If Battle.net uses a different log identifier for a product code, the script will send the second request.
 
 ## Custom runners
 
